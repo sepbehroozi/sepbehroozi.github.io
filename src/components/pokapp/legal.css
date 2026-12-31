@@ -1,0 +1,19 @@
+/* The colours of the poker table for the legal pages, which share Legal.astro. */
+html:root {
+  --bg-base: #1d0f09;
+  --bg-radial-from: #143c26;
+  --accent-from: #f3c04b;
+  --accent-to: #ffdc7f;
+  --text-primary: #fbf3e2;
+  --text-secondary: #d3c0ab;
+  --mist-dim: #d3c0ab;
+  background: var(--bg-base);
+}
+html:root body { background: none; }
+/* The English pages quote Persian button names. */
+html[data-lang='en'] body { font-family: 'Inter Variable', 'Vazirmatn Variable', system-ui, sans-serif; }
+html[data-lang='en'] .legal-back { font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
+html:root .legal-prose a { text-decoration-color: rgb(243 192 75 / 0.4); }
+html:root .legal-prose :is(p, li) { text-wrap: pretty; }
+html:root .legal-prose ul { list-style: disc; }
+html:root .legal-prose ul ::marker { color: var(--accent-from); }

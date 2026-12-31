@@ -1,0 +1,9 @@
+---
+// The same text in both languages; the page shows the active one.
+interface Props {
+  fa: string;
+  en: string;
+}
+const { fa, en } = Astro.props;
+---
+<span data-lang-block="fa" lang="fa">{fa}</span><span data-lang-block="en" lang="en">{en}</span>

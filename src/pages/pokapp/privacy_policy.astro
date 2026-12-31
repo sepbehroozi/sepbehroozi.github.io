@@ -1,0 +1,22 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import '../../components/pokapp/legal.css';
+import { compiledContent as enContent } from '../../legal/pokapp/privacy_policy.en.md';
+import { compiledContent as faContent } from '../../legal/pokapp/privacy_policy.fa.md';
+
+const enHtml = await enContent();
+const faHtml = await faContent();
+---
+<Legal
+  title="سیاست حریم خصوصی | پوکر نوا"
+  description="Privacy Policy for the PokerNova (پوکر نوا) mobile app."
+  bilingual={{
+    defaultLang: 'fa',
+    backHref: '/pokapp',
+    en: { title: 'Privacy Policy | PokerNova', heading: 'Privacy Policy', back: '← PokerNova' },
+    fa: { title: 'سیاست حریم خصوصی | پوکر نوا', heading: 'سیاست حریم خصوصی', back: '→ پوکر نوا' },
+  }}
+>
+  <article class="legal-prose" data-lang-block="fa" lang="fa" set:html={faHtml} />
+  <article class="legal-prose" data-lang-block="en" lang="en" set:html={enHtml} />
+</Legal>
