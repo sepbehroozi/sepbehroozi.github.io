@@ -1,0 +1,507 @@
+---
+import '@fontsource-variable/vazirmatn';
+import '@fontsource-variable/figtree';
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/pokapp/Card.astro';
+import T from '../../components/pokapp/T.astro';
+
+// The name in the app stores, the same in both languages.
+const appName = 'PokerNova - پوکر آنلاین';
+const titles = { fa: appName, en: appName };
+const description =
+  "PokerNova - پوکر آنلاین: بازی تگزاس هولدم به زبان فارسی، بازی انفرادی با حریف‌های رباتیک، میزهای آنلاین، دوستان و گفت‌وگو. Texas Hold'em in Persian, played with virtual coins only.";
+
+// One hand, told street by street. Every street improves the player's hand.
+const hole = ['AH', 'JH'];
+const board = ['JS', '7H', '2H', '7C', 'KH'];
+const winning = ['AH', 'JH', '7H', '2H', 'KH'];
+const streets = [
+  {
+    fa: 'دو کارت، فقط برای شما',
+    en: 'Two cards only you can see',
+    textFa: 'هر دست با دو کارت پنهان شروع می‌شود. آس و سرباز دل گرفته‌اید؛ شروع خوبی است، ولی هنوز چیزی جز یک کارت بالا ندارید.',
+    textEn: 'Every hand starts with two hidden cards. You have the ace and jack of hearts: a good start, but still only a high card.',
+    handFa: 'کارت بالا: آس',
+    handEn: 'High card: ace',
+  },
+  {
+    fa: 'فلاپ',
+    en: 'The flop',
+    textFa: 'سه کارت مشترک روی میز می‌آید و همه می‌توانند از آن‌ها استفاده کنند. سرباز پیک با سرباز شما جفت می‌شود و دو کارت دل هم آمده است.',
+    textEn: 'Three shared cards land on the table for everyone to use. The jack of spades pairs yours, and two more hearts are out.',
+    handFa: 'جفت سرباز',
+    handEn: 'Pair of jacks',
+  },
+  {
+    fa: 'تِرن',
+    en: 'The turn',
+    textFa: 'کارت چهارم هفت است و میز را جفت می‌کند. حالا دو جفت دارید و هنوز یک دل تا فلاش فاصله است.',
+    textEn: 'The fourth card is another seven. You now have two pair, and you are still one heart away from a flush.',
+    handFa: 'دو جفت: سرباز و ۷',
+    handEn: 'Two pair: jacks and sevens',
+  },
+  {
+    fa: 'ریور',
+    en: 'The river',
+    textFa: 'شاه دل! بهترین پنج کارت از هفت کارت حساب می‌شود و پنج دل، فلاش است. بازی در هر مرحله نام بهترین دستتان را کنار کارت‌ها می‌نویسد.',
+    textEn: 'The king of hearts! Your best five of the seven cards count, and five hearts make a flush. The game names your best hand beside your cards at every step.',
+    handFa: 'فلاش تا آس',
+    handEn: 'Ace-high flush',
+  },
+];
+
+// Strongest first; `used` is how many of the cards make the hand.
+const ranks = [
+  { fa: 'رویال فلاش', en: 'Royal flush', noteFa: 'آس تا ده، همه هم‌خال', noteEn: 'Ace to ten, all one suit', cards: ['AS', 'KS', 'QS', 'JS', '10S'], used: 5 },
+  { fa: 'استریت فلاش', en: 'Straight flush', noteFa: 'پنج کارت پشت سر هم و هم‌خال', noteEn: 'Five in a row, one suit', cards: ['9H', '8H', '7H', '6H', '5H'], used: 5 },
+  { fa: 'چهارتایی', en: 'Four of a kind', noteFa: 'چهار کارت هم‌ارزش', noteEn: 'Four cards of one rank', cards: ['KC', 'KD', 'KH', 'KS', '3D'], used: 4 },
+  { fa: 'فول هاوس', en: 'Full house', noteFa: 'یک سه‌تایی و یک جفت', noteEn: 'Three of a kind and a pair', cards: ['QS', 'QH', 'QD', '7C', '7S'], used: 5 },
+  { fa: 'فلاش', en: 'Flush', noteFa: 'پنج کارت هم‌خال', noteEn: 'Five cards of one suit', cards: ['AD', 'JD', '8D', '6D', '2D'], used: 5 },
+  { fa: 'استریت', en: 'Straight', noteFa: 'پنج کارت پشت سر هم', noteEn: 'Five in a row', cards: ['10C', '9D', '8S', '7H', '6C'], used: 5 },
+  { fa: 'سه‌تایی', en: 'Three of a kind', noteFa: 'سه کارت هم‌ارزش', noteEn: 'Three cards of one rank', cards: ['7S', '7H', '7D', 'KC', '2S'], used: 3 },
+  { fa: 'دو جفت', en: 'Two pair', noteFa: 'دو جفت متفاوت', noteEn: 'Two different pairs', cards: ['JH', 'JC', '4S', '4D', 'AH'], used: 4 },
+  { fa: 'یک جفت', en: 'One pair', noteFa: 'دو کارت هم‌ارزش', noteEn: 'Two cards of one rank', cards: ['10S', '10H', 'KD', '6C', '3S'], used: 2 },
+  { fa: 'کارت بالا', en: 'High card', noteFa: 'بدون ترکیب؛ بالاترین کارت حساب است', noteEn: 'No combination; the highest card counts', cards: ['AC', 'QD', '9H', '5S', '3C'], used: 1 },
+];
+
+const extras = [
+  { fa: 'دوستان', en: 'Friends', textFa: 'بازیکن‌ها را پیدا کنید، درخواست دوستی بفرستید و برایشان از فروشگاه هدیه بخرید.', textEn: 'Find players, send friend requests and buy them gifts from the store.' },
+  { fa: 'گفت‌وگو', en: 'Chat', textFa: 'چت خصوصی، گروهی و عمومی، با عکس و پیام صوتی در چت خصوصی و گروهی.', textEn: 'Private, group and public chat, with photos and voice messages in private and group chats.' },
+  { fa: 'برترین‌ها', en: 'Leaderboards', textFa: 'جدول روزانه، هفتگی و ماهانه برای سکه و امتیاز.', textEn: 'Daily, weekly and monthly tables for coins and points.' },
+  { fa: 'سکه‌ی رایگان', en: 'Free coins', textFa: 'سکه‌هایتان کم شد؟ از فروشگاه سکه‌ی رایگان بگیرید.', textEn: 'Running low? Collect free coins in the store.' },
+  { fa: 'دو زبان سر میز', en: 'Two languages at the table', textFa: 'صفحه‌ی بازی را از تنظیمات به انگلیسی یا فارسی تغییر دهید.', textEn: 'Switch the game screens between Persian and English in the settings.' },
+];
+const stores = [
+  { href: 'https://play.google.com/store/apps/details?id=com.sharif.poker', fa: 'دریافت از گوگل‌پلی', en: 'Get it on Google Play' },
+  { href: 'https://myket.ir/app/com.sharif.poker', fa: 'دریافت از مایکت', en: 'Get it on Myket' },
+];
+const email = 'pokappsh@gmail.com';
+const year = new Date().getFullYear();
+---
+
+<Layout title={titles.fa} description={description} lang="fa">
+  <script is:inline slot="head" define:vars={{ titles }}>
+    // Persian unless `?lang=en`. Decided before first paint to avoid a flash.
+    (function () {
+      var root = document.documentElement;
+      var lang = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'fa';
+      root.classList.add('js');
+      root.setAttribute('data-lang', lang);
+      root.lang = lang;
+      root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      document.title = titles[lang];
+    })();
+  </script>
+
+  <main class="pokapp">
+    <header class="hero">
+      <nav class="wrap top">
+        <a href="/"><T fa="سپهر بهروزی" en="Sep Behroozi" /></a>
+        <button type="button" data-lang-toggle>
+          <span data-lang-block="fa" lang="en">English</span><span data-lang-block="en" lang="fa">فارسی</span>
+        </button>
+      </nav>
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <img class="logo" src="/pokapp/logo.webp" width="1000" height="723" alt="لوگوی پوکر نوا" data-alt-fa="لوگوی پوکر نوا" data-alt-en="PokerNova logo" />
+          <h1><T fa="تگزاس هولدم، به زبان خودمان" en="Texas Hold'em, in Persian" /></h1>
+          <p>
+            <T
+              fa="با چهار حریف رباتیک تمرین کنید یا پشت میزهای ۵ و ۷ نفره‌ی آنلاین بنشینید. همه‌چیز با سکه‌ی مجازی است و فقط برای سرگرمی."
+              en="Practise against four bots or take a seat at an online table for 5 or 7. It all runs on virtual coins, just for fun."
+            />
+          </p>
+          <div class="stores">
+            {stores.map((s) => <a class="button" href={s.href} target="_blank" rel="noopener noreferrer"><T fa={s.fa} en={s.en} /></a>)}
+          </div>
+          <a class="play" href="#hand"><T fa="یا یک دست را همین‌جا ببینید" en="Or watch a hand play out here" /></a>
+        </div>
+        <div class="hero-table">
+          <div class="felt" aria-hidden="true"></div>
+          <img class="phone" src="/pokapp/screenshots/betting.webp" width="720" height="1565" alt="میز پوکر در برنامه، هنگام نوبت بازیکن" data-alt-fa="میز پوکر در برنامه، هنگام نوبت بازیکن" data-alt-en="A poker table in the app on the player's turn" />
+          <div class="hero-cards" aria-hidden="true"><Card code="AS" /><Card code="AH" /></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hand" id="hand">
+      <div class="wrap hand-grid">
+        <div class="stage" data-street="3">
+          <div class="cards board" dir="ltr">
+            {board.map((code, i) => (
+              <div class:list={['flip', { win: winning.includes(code) }]} data-from={i < 3 ? 1 : i - 1} style={`--i:${i < 3 ? i : 0}`}>
+                <img class="back" src="/pokapp/card-back.webp" alt="" />
+                <Card code={code} class="front" />
+              </div>
+            ))}
+          </div>
+          <div class="cards hole" dir="ltr">
+            {hole.map((code) => <div class="own win"><Card code={code} /></div>)}
+          </div>
+          <div class="best">
+            {streets.map((s, i) => <strong data-street-label={i}><T fa={s.handFa} en={s.handEn} /></strong>)}
+          </div>
+        </div>
+        <ol class="streets">
+          {streets.map((s, i) => (
+            <li data-street-step={i}>
+              <h2><T fa={s.fa} en={s.en} /></h2>
+              <p><T fa={s.textFa} en={s.textEn} /></p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="ranks wrap">
+      <h2><T fa="کدام دست می‌برد؟" en="Which hand wins?" /></h2>
+      <p class="lead"><T fa="از قوی‌ترین تا ضعیف‌ترین. همین فهرست در راهنمای بازی هم هست." en="From strongest to weakest. The same list is in the game's guide." /></p>
+      <ol>
+        {ranks.map((r) => (
+          <li class="rank">
+            <div>
+              <h3><T fa={r.fa} en={r.en} /></h3>
+              <p><T fa={r.noteFa} en={r.noteEn} /></p>
+            </div>
+            <div class="cards" dir="ltr">
+              {r.cards.map((code, i) => <div class:list={['dealt', { off: i >= r.used }]} style={`--i:${i}`}><Card code={code} /></div>)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="modes">
+      <div class="wrap">
+        <article>
+          <img class="phone" src="/pokapp/screenshots/showdown.webp" width="720" height="1565" loading="lazy" alt="پایان یک دست در بازی انفرادی" data-alt-fa="پایان یک دست در بازی انفرادی" data-alt-en="The end of a hand in a solo game" />
+          <div>
+            <h2><T fa="تنها، با چهار حریف" en="On your own, against four" /></h2>
+            <p><T fa="بازی انفرادی همیشه آماده است و از سکه‌هایتان چیزی کم نمی‌کند. قوانین را یاد بگیرید، دست‌ها را بشناسید و هر وقت خواستید بلند شوید." en="A solo game is always ready and never costs you coins. Learn the rules, get to know the hands, and leave whenever you like." /></p>
+          </div>
+        </article>
+        <article>
+          <img class="phone" src="/pokapp/screenshots/tables.webp" width="720" height="1565" loading="lazy" alt="فهرست میزهای آنلاین" data-alt-fa="فهرست میزهای آنلاین" data-alt-en="The list of online tables" />
+          <div>
+            <h2><T fa="آنلاین، با بازیکن‌های واقعی" en="Online, with real players" /></h2>
+            <p><T fa="میزی هم‌اندازه‌ی سکه‌هایتان انتخاب کنید یا «بازی سریع» را بزنید تا خودش جایی پیدا کند. وقتی بلند شوید، ژتون‌هایتان دوباره سکه می‌شود." en="Pick a table that suits your coins, or tap quick play and let the game find you a seat. When you leave, your chips turn back into coins." /></p>
+            <p class="small"><T fa="میزهای آنلاین در همه‌ی کشورها در دسترس نیستند." en="Online tables are not available in every country." /></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="extras wrap">
+      <div>
+        <h2><T fa="دور و بر میز" en="Around the table" /></h2>
+        <dl>
+          {extras.map((x) => (
+            <div>
+              <dt><T fa={x.fa} en={x.en} /></dt>
+              <dd><T fa={x.textFa} en={x.textEn} /></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <img class="phone" src="/pokapp/screenshots/lobby.webp" width="720" height="1565" loading="lazy" alt="لابی بازی" data-alt-fa="لابی بازی" data-alt-en="The game's lobby" />
+    </section>
+
+    <section class="fun">
+      <div class="wrap">
+        <h2><T fa="فقط برای سرگرمی" en="Just for fun" /></h2>
+        <p>
+          <T
+            fa="سکه‌ها و ژتون‌ها مجازی‌اند، ارزش پولی ندارند و به پول یا جایزه‌ی واقعی تبدیل نمی‌شوند. قمار و بازی با پول واقعی در این برنامه مجاز نیست. این بازی برای افراد ۱۶ سال به بالاست."
+            en="Coins and chips are virtual, have no cash value and can't be exchanged for money or prizes. Gambling and real-money play are not allowed in the app. The game is for people aged 16 and over."
+          />
+        </p>
+      </div>
+    </section>
+
+    <footer class="wrap">
+      <nav>
+        <a href="/pokapp/privacy_policy" data-keep-lang><T fa="حریم خصوصی" en="Privacy policy" /></a>
+        <a href="/pokapp/terms_of_service" data-keep-lang><T fa="شرایط استفاده" en="Terms of service" /></a>
+        <a href="/pokapp/delete_account" data-keep-lang><T fa="حذف حساب کاربری" en="Delete your account" /></a>
+        <a href={`mailto:${email}`} dir="ltr">{email}</a>
+      </nav>
+      <p><bdi dir="ltr">{appName}</bdi> &copy; {year} <T fa="شریفز" en="Sharifz" /></p>
+    </footer>
+  </main>
+
+  <script is:inline define:vars={{ titles }}>
+    (function () {
+      var root = document.documentElement;
+
+      // Language toggle: also carries English over to the legal pages.
+      function sync(lang) {
+        document.querySelectorAll('a[data-keep-lang]').forEach(function (a) {
+          a.setAttribute('href', a.pathname + (lang === 'en' ? '?lang=en' : ''));
+        });
+        ['alt', 'aria-label'].forEach(function (attr) {
+          document.querySelectorAll('[data-' + attr + '-' + lang + ']').forEach(function (el) {
+            el.setAttribute(attr, el.getAttribute('data-' + attr + '-' + lang));
+          });
+        });
+      }
+      sync(root.lang);
+      document.querySelector('[data-lang-toggle]').addEventListener('click', function () {
+        var lang = root.lang === 'en' ? 'fa' : 'en';
+        root.setAttribute('data-lang', lang);
+        root.lang = lang;
+        root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        document.title = titles[lang];
+        history.replaceState(null, '', location.pathname + '?lang=' + lang + location.hash);
+        sync(lang);
+      });
+
+      // Deal the board as the matching text scrolls past the middle.
+      var stage = document.querySelector('.stage');
+      var steps = Array.from(document.querySelectorAll('[data-street-step]'));
+      var narrow = window.matchMedia('(max-width: 799px)');
+      function update() {
+        var line = window.innerHeight * (narrow.matches ? 0.8 : 0.62);
+        var street = window.innerHeight < 480 ? 3 : 0;
+        steps.forEach(function (step, i) {
+          if (step.getBoundingClientRect().top < line) street = Math.max(street, i);
+        });
+        if (stage.dataset.street !== String(street)) stage.dataset.street = street;
+      }
+      var queued = false;
+      function queue() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; update(); });
+      }
+      addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue);
+      update();
+
+      // Fan out the cards of a ranking once it comes into view.
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('in');
+          seen.unobserve(e.target);
+        });
+      }, { threshold: 0.4 });
+      document.querySelectorAll('.rank').forEach(function (el) { seen.observe(el); });
+    })();
+  </script>
+</Layout>
+
+<style is:global>
+  html:not([data-lang='en']) [data-lang-block='en'],
+  html[data-lang='en'] [data-lang-block='fa'] { display: none !important; }
+</style>
+
+<style>
+  .pokapp {
+    --wood: #1d0f09;
+    --wood-light: #3a2115;
+    --felt: #17693f;
+    --felt-dark: #0f4b2c;
+    --gold: #f3c04b;
+    --cream: #fbf3e2;
+    --sand: #d3c0ab;
+    position: relative;
+    z-index: 1;
+    background: var(--wood);
+    color: var(--cream);
+    font-family: 'Figtree Variable', 'Vazirmatn Variable', system-ui, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+  :global(html[data-lang='fa']) .pokapp { font-family: 'Vazirmatn Variable', system-ui, sans-serif; line-height: 1.95; }
+  .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+  h1, h2 { font-weight: 800; line-height: 1.15; text-wrap: balance; }
+  :global(html[data-lang='fa']) :is(h1, h2) { line-height: 1.45; }
+  h1 { font-size: clamp(2.4rem, 5.2vw, 4.2rem); }
+  h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+  p { color: var(--sand); text-wrap: pretty; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .phone {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 6px solid #0b0705;
+    border-radius: 2.4rem;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.45);
+  }
+  .cards { display: flex; }
+
+  /* Hero */
+  .top { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; font-size: 1rem; }
+  .top a { color: var(--sand); }
+  .top a:hover { color: var(--cream); }
+  .top button {
+    padding: 0.35rem 1.1rem;
+    border: 1px solid rgb(243 192 75 / 0.5);
+    border-radius: 99px;
+    color: var(--gold);
+    cursor: pointer;
+  }
+  .top button:hover { background: var(--gold); color: var(--wood); }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; padding-block: 1rem 6rem; }
+  .logo { width: min(17rem, 60vw); height: auto; margin-bottom: 1.5rem; margin-inline-start: -2.1rem; }
+  .hero-text p { max-width: 34rem; margin-block: 1.25rem 2rem; font-size: 1.25rem; }
+  .button {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    border-radius: 0.9rem;
+    background: var(--gold);
+    color: #2b1604;
+    font-weight: 700;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .stores { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .play { display: inline-block; margin-top: 1.25rem; color: var(--gold); text-decoration: underline; text-underline-offset: 0.35em; }
+  .play:hover { color: var(--cream); }
+  .button:hover { background: #ffd56d; transform: translateY(-2px); }
+  .hero-table { position: relative; display: grid; justify-items: center; padding-block: 1rem; }
+  .felt {
+    position: absolute;
+    inset: 12% -45% 6% -6%;
+    border: 14px solid var(--wood-light);
+    border-radius: 999px;
+    background: var(--felt);
+    box-shadow: inset 0 0 0 2px #b99a4b;
+  }
+  :global([dir='rtl']) .felt { inset: 12% -6% 6% -45%; }
+  /* Beside the phone, so the cards don't hide the game's buttons. */
+  :global([dir='rtl']) .hero-cards { inset-inline: auto -4.5rem; }
+  .hero-table .phone { position: relative; width: min(18rem, 72vw); }
+  .hero-cards { --card-w: 6.5rem; position: absolute; inset-inline-start: -4.5rem; bottom: 1rem; display: flex; direction: ltr; filter: drop-shadow(0 0.6rem 0.8rem rgb(0 0 0 / 0.4)); }
+  .hero-cards :global(.pcard) { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12); animation: throw 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) 0.35s backwards; rotate: -7deg; }
+  .hero-cards :global(.pcard + .pcard) { margin-left: -2.4rem; rotate: 8deg; animation-delay: 0.55s; }
+  @keyframes throw { from { transform: translate(9rem, -26rem) rotate(200deg); opacity: 0; } }
+
+  /* One hand */
+  .hand { background: var(--felt); border-block: 14px solid var(--wood-light); }
+  .hand-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4rem; }
+  .streets { grid-column: 1; grid-row: 1; list-style: none; padding-block: 18vh 22vh; }
+  .streets li { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; }
+  .streets p { margin-top: 0.9rem; color: #d9efe1; font-size: 1.25rem; max-width: 30rem; }
+  .stage {
+    grid-column: 2;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .board { --card-w: clamp(3.4rem, 7.6vw, 6.8rem); gap: 0.6rem; }
+  .hole { --card-w: clamp(5rem, 9.500vw, 8.6rem); margin-top: 2rem; }
+  .own { rotate: -4deg; }
+  .own + .own { rotate: 5deg; margin-left: -1.2rem; }
+  .flip { position: relative; width: var(--card-w); aspect-ratio: 5 / 7; perspective: 40rem; }
+  .flip .back, .flip :global(.front) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i) * 0.13s), opacity 0.3s, box-shadow 0.3s;
+  }
+  .flip .back { transform: rotateY(180deg); border-radius: calc(var(--card-w) * 0.09); }
+  .own :global(.pcard) { transition: box-shadow 0.3s; box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.3); }
+  .stage:is([data-street='0']) .flip :global(.front),
+  .stage[data-street='1'] :is([data-from='2'], [data-from='3']) :global(.front),
+  .stage[data-street='2'] [data-from='3'] :global(.front) { transform: rotateY(-180deg); }
+  .stage:is([data-street='0']) .flip .back,
+  .stage[data-street='1'] :is([data-from='2'], [data-from='3']) .back,
+  .stage[data-street='2'] [data-from='3'] .back { transform: none; }
+  /* The river shows the five cards that count, like the game does. */
+  .stage[data-street='3'] .win :global(.pcard) { box-shadow: 0 0 0 4px var(--gold); transition-delay: 0.5s; }
+  .stage[data-street='3'] .flip.win :global(.front) { transition-delay: 0s, 0.5s, 0.5s; }
+  .stage[data-street='3'] .flip:not(.win) { filter: brightness(0.6); transition: filter 0.3s 0.5s; }
+  .best { display: grid; text-align: center; min-height: 3rem; }
+  .best strong { grid-area: 1 / 1; font-size: 1.5rem; color: #ffdc7f; opacity: 0; transition: opacity 0.35s; }
+  .stage[data-street='0'] [data-street-label='0'],
+  .stage[data-street='1'] [data-street-label='1'],
+  .stage[data-street='2'] [data-street-label='2'],
+  .stage[data-street='3'] [data-street-label='3'] { opacity: 1; transition-delay: 0.3s; }
+
+  /* Rankings */
+  .ranks { padding-block: 7rem; }
+  .lead { margin-top: 0.75rem; font-size: 1.25rem; }
+  .ranks ol { list-style: none; margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 2.2rem 4.500rem; }
+  .rank { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .rank h3 { font-size: 1.35rem; font-weight: 700; line-height: 1.5; }
+  .rank p { font-size: 1rem; line-height: 1.6; }
+  .rank .cards { --card-w: 3.1rem; gap: 0.25rem; }
+  .dealt.off { opacity: 0.38; }
+  .dealt { transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 0.05s); }
+  :global(html.js) .rank:not(.in) .dealt { translate: calc(var(--i) * -3.35rem) 0; }
+
+  /* Ways to play */
+  .modes { background: #f4e7cd; color: #2b170d; }
+  .modes .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding-block: 7rem; }
+  .modes article { display: flex; flex-direction: column; gap: 2rem; }
+  .modes article:nth-child(2) { margin-top: 7rem; }
+  .modes .phone { width: min(19rem, 100%); }
+  .modes p { color: #5f4635; margin-top: 0.75rem; max-width: 30rem; }
+  .modes .small { font-size: 1rem; }
+
+  /* Around the table */
+  .extras { display: grid; grid-template-columns: 1.4fr 1fr; gap: 5rem; align-items: center; padding-block: 7rem; }
+  .extras .phone { width: min(19rem, 100%); justify-self: center; }
+  .extras dl { margin-top: 2rem; display: grid; gap: 1.6rem; }
+  .extras dt { font-size: 1.35rem; font-weight: 700; color: var(--gold); }
+  .extras dd { color: var(--sand); max-width: 34rem; }
+
+  .fun { background: #7d1218; }
+  .fun .wrap { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; align-items: center; padding-block: 4.500rem; }
+  .fun p { color: #fbe3d6; font-size: 1.2rem; }
+
+  footer { padding-block: 3rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; font-size: 1rem; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  footer a:hover { color: var(--gold); }
+
+  @media (max-width: 1099px) {
+    .hero-cards, :global([dir='rtl']) .hero-cards { --card-w: 4.8rem; bottom: -3.2rem; inset-inline: -0.25rem auto; }
+    :global([dir='rtl']) .hero-cards { inset-inline: auto -0.25rem; }
+    .ranks ol { max-width: 42rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; gap: 1.8rem; }
+  }
+
+  @media (max-width: 799px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 6rem; }
+    .logo { margin-inline-start: -1.6rem; }
+    .hero-text p { font-size: 1.125rem; }
+    .hand-grid { display: block; }
+    .stage { height: 52vh; height: 52svh; gap: 0.6rem; background: var(--felt); z-index: 1; }
+    .board { --card-w: min(3.5rem, 15.500vw); gap: 0.35rem; }
+    .hole { --card-w: min(4.8rem, 12svh); margin-top: 0.75rem; }
+    .best strong { font-size: 1.25rem; }
+    .streets { padding-block: 2rem 6vh; }
+    .streets li { min-height: 46vh; min-height: 46svh; justify-content: flex-start; padding-top: 2rem; }
+    .streets p { font-size: 1.125rem; }
+    .ranks, .extras, .modes .wrap { padding-block: 4.500rem; }
+    .rank .cards { --card-w: 2.3rem; gap: 0.15rem; }
+    :global(html.js) .rank:not(.in) .dealt { translate: calc(var(--i) * -2.45rem) 0; }
+    .rank h3 { font-size: 1.2rem; }
+    .rank p { font-size: 0.95rem; }
+    .modes .wrap, .extras, .fun .wrap { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+    .fun .wrap { gap: 1rem; }
+    .modes article:nth-child(2) { margin-top: 0; }
+    .modes .phone, .extras .phone { width: min(16rem, 100%); margin-inline: auto; }
+  }
+
+  /* Too short to keep the cards in view while the text scrolls. */
+  @media (max-height: 479px) {
+    .stage { position: static; height: auto; padding-block: 3rem; }
+    .hole { --card-w: 4.8rem; }
+    .streets { padding-block: 3rem; }
+    .streets li { min-height: 0; padding-block: 1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pokapp *, .pokapp :global(*) { animation: none !important; transition: none !important; }
+    :global(html.js) .rank:not(.in) .dealt { translate: none; }
+  }
+</style>

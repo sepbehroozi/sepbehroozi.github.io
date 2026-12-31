@@ -1,0 +1,120 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import T from '../../components/pokapp/T.astro';
+import '../../components/pokapp/legal.css';
+
+const steps = [
+  {
+    fa: 'وارد حسابتان شوید و پروفایل را باز کنید',
+    en: 'Sign in and open your profile',
+    textFa: 'برنامه را باز کنید و با حسابی که می‌خواهید حذف شود وارد شوید. در لابی، پایین صفحه، «پروفایل» را بزنید.',
+    textEn: 'Open the app and sign in to the account you want to delete. In the lobby, tap «پروفایل» (Profile) at the bottom of the screen.',
+    altFa: 'لابی بازی؛ پیکان دکمه‌ی پروفایل را در پایین صفحه نشان می‌دهد',
+    altEn: 'The lobby, with an arrow pointing to the profile button at the bottom',
+  },
+  {
+    fa: '«حذف حساب کاربری» را بزنید',
+    en: 'Tap «حذف حساب کاربری» (Delete account)',
+    textFa: 'در صفحه‌ی پروفایل تا پایین بروید و دکمه‌ی قرمز «حذف حساب کاربری» را بزنید.',
+    textEn: 'Scroll to the bottom of the profile page and tap the red button.',
+    altFa: 'صفحه‌ی پروفایل؛ پیکان دکمه‌ی قرمز حذف حساب کاربری را نشان می‌دهد',
+    altEn: 'The profile page, with an arrow pointing to the red delete account button',
+  },
+  {
+    fa: 'نام کاربری‌تان را بنویسید و تأیید کنید',
+    en: 'Type your username to confirm',
+    textFa: 'نام کاربری را دقیقاً همان‌طور که در پروفایل می‌بینید بنویسید و «حذف حساب» را بزنید. حساب همان لحظه حذف می‌شود.',
+    textEn: 'Enter your username exactly as your profile shows it, then tap «حذف حساب» (Delete account). The account is deleted right away.',
+    altFa: 'پنجره‌ی تأیید حذف حساب با جای نوشتن نام کاربری',
+    altEn: 'The confirmation sheet with a field for the username',
+  },
+];
+---
+<Legal
+  title="حذف حساب کاربری | پوکر نوا"
+  description="How to delete your PokerNova (پوکر نوا) account, and what happens to your data."
+  bilingual={{
+    defaultLang: 'fa',
+    backHref: '/pokapp',
+    en: { title: 'Delete your account | PokerNova', heading: 'Delete your PokerNova account', back: '← PokerNova' },
+    fa: { title: 'حذف حساب کاربری | پوکر نوا', heading: 'حذف حساب کاربری پوکر نوا', back: '→ پوکر نوا' },
+  }}
+>
+  <div class="legal-prose">
+    <p>
+      <T
+        fa="حسابتان را خودتان و از داخل برنامه حذف می‌کنید. حذف حساب برگشت‌پذیر نیست و سکه‌ها و زمان VIP باقی‌مانده از دست می‌رود."
+        en="You delete your account yourself, inside the app. This can't be undone, and any coins and VIP time you have left are lost."
+      />
+    </p>
+
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li>
+          <div>
+            <h2><T fa={s.fa} en={s.en} /></h2>
+            <p><T fa={s.textFa} en={s.textEn} /></p>
+          </div>
+          {(['fa', 'en'] as const).map((lang) => (
+            <img
+              data-lang-block={lang}
+              src={`/pokapp/screenshots/delete-step-${i + 1}.webp`}
+              width="720"
+              height="1565"
+              loading="lazy"
+              alt={lang === 'fa' ? s.altFa : s.altEn}
+            />
+          ))}
+        </li>
+      ))}
+    </ol>
+
+    <h2><T fa="اگر حذف انجام نشد" en="If it doesn't work" /></h2>
+    <p>
+      <T
+        fa="تا وقتی وسط بازی هستید یا پشت میز آنلاین نشسته‌اید، حساب حذف نمی‌شود؛ اول از میز بلند شوید. اگر گزارشی درباره‌ی حساب شما در حال بررسی باشد، باید تا پایان بررسی صبر کنید."
+        en="An account can't be deleted during a game or while you sit at an online table, so leave the table first. If a report about your account is being reviewed, you have to wait until the review is finished."
+      />
+    </p>
+
+    <h2><T fa="چه چیزی حذف می‌شود و چه چیزی می‌ماند" en="What is deleted and what stays" /></h2>
+    <p>
+      <T
+        fa="نام کاربری، اطلاعات ورود، پروفایل، سکه‌ها، وضعیت VIP و آمار شما همان لحظه حذف می‌شود. پیام‌هایی که فرستاده‌اید، فهرست دوستان، سابقه‌ی دست‌ها، خریدها، گفت‌وگوهای پشتیبانی و گزارش‌ها خودکار حذف نمی‌شوند."
+        en="Your username, sign-in details, profile, coins, VIP status and statistics are deleted right away. Messages you sent, friend links, records of hands, purchases, support conversations and reports are not deleted automatically."
+      />
+    </p>
+    <p>
+      <span data-lang-block="fa">
+        برای حذف آن‌ها، یا اگر دیگر به برنامه دسترسی ندارید، به <a href="mailto:pokappsh@gmail.com">pokappsh@gmail.com</a> بنویسید. جزئیات در <a href="/pokapp/privacy_policy" data-keep-lang>سیاست حریم خصوصی</a> آمده است.
+      </span>
+      <span data-lang-block="en">
+        To have them deleted, or if you can no longer use the app, write to <a href="mailto:pokappsh@gmail.com">pokappsh@gmail.com</a>. The <a href="/pokapp/privacy_policy" data-keep-lang>privacy policy</a> has the details.
+      </span>
+    </p>
+  </div>
+</Legal>
+
+<style>
+  .legal-prose .steps { list-style: none; margin: 2.5rem 0 3rem; padding: 0; display: grid; gap: 3.5rem; counter-reset: step; }
+  .steps li { margin: 0; display: grid; grid-template-columns: 1fr 15rem; gap: 2rem; align-items: start; counter-increment: step; }
+  .steps h2 { margin-top: 0; }
+  .steps h2::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.9rem;
+    border-radius: 50%;
+    background: #f3c04b;
+    color: #2b1604;
+    font-weight: 800;
+  }
+  :global(html[data-lang='fa']) .steps h2::before { content: counter(step, persian); }
+  .steps img { width: 100%; height: auto; border: 5px solid #0b0705; border-radius: 1.9rem; }
+  @media (max-width: 599px) {
+    .steps li { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .steps img { max-width: 15rem; }
+  }
+</style>
